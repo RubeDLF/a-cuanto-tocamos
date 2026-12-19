@@ -19,7 +19,7 @@ Publicada en GitHub Pages: https://rubedlf.github.io/a-cuanto-tocamos/
 - Formulario de gasto: importe primero, secciones plegadas, categoría sugerida y conceptos recientes.
 - Portada: "Tu saldo" (la app sabe quién eres), tus pagos arriba y el resto del grupo plegado.
 - Gastos: buscador, filtros simples, "Te toca X" en cada gasto y total por día.
-- Liquidar: tarjeta por pago con "Copiar importe" o "Recordar".
+- Liquidar: "Cuánto debe cada uno" (cada pareja como una unidad, con a quién paga o de quién recibe) y una tarjeta por pago con "Copiar importe" o "Recordar".
 - Bienvenida: plantillas, vista previa de participantes y marca de "tú" al crear el evento.
 - Ajustes separados de Grupo.
 - Accesibilidad: teclado, foco, Escape, lectores de pantalla y contraste.
@@ -28,7 +28,7 @@ Publicada en GitHub Pages: https://rubedlf.github.io/a-cuanto-tocamos/
 ## Cómo publicar una versión nueva
 
 1. Sustituye estos archivos en el repositorio.
-2. Sube el número de caché en `sw.js` (`acuantotocamos-v5` → `v6`).
+2. Sube el número de caché en `sw.js` (`acuantotocamos-v6` → `v7`).
 3. Espera un minuto a que GitHub Pages publique.
 4. En el móvil, abre la app dos veces: la primera descarga la versión nueva y la segunda la usa.
 
