@@ -115,6 +115,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),li
 .prev canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--bd);display:block}
 .ticket{width:100%;border-radius:14px;border:1px solid var(--bd);margin-top:10px;display:block}
 .sub-note{font-size:12.5px;color:var(--dim);margin-top:8px}
+.lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:24px}.lbox{width:100%;max-width:360px;text-align:center}.lic{font-size:54px;margin-bottom:6px}.lbox h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}.lki{text-align:center;font-size:22px;margin:16px 0 6px;letter-spacing:.08em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -161,6 +162,14 @@ function entName(e,R,id){if(id==='POT')return'Bote común';const u=R.units.find(
 function parseNames(s){const out=[];String(s).split(/[,;\n]+/).forEach(t=>{t=t.trim();if(!t)return;const m=t.split(/\s+(?:y|&|\+|e)\s+/i);if(m.length===2&&m[0].trim()&&m[1].trim()){const cid=uid();out.push({id:uid(),name:m[0].trim(),cid},{id:uid(),name:m[1].trim(),cid})}else out.push({id:uid(),name:t,cid:null})});return out}
 function summaryText(e,R){const b=e.baseCur;const L=[];L.push('*'+e.emoji+' '+e.name+'*');L.push(fmtDate(e.date)+' · '+e.people.length+' personas · '+e.expenses.length+' gastos');L.push('');L.push('Total gastado: *'+fmt(R.total,b)+'* ('+fmt(R.avg,b)+' por persona)');L.push('');L.push('*Desglose*');R.units.forEach(u=>L.push('• '+u.name+': puso '+fmt(u.paid,b)+' · le toca '+fmt(u.owed,b)+' → '+(u.net===0?'liquidado':fmt(u.net,b,true))));if(R.pot.in||R.pot.spent)L.push('• Bote común: aportado '+fmt(R.pot.in,b)+' · gastado '+fmt(R.pot.spent,b));L.push('');L.push('*Plan de pagos*');if(!R.transfers.length)L.push('✅ Todo liquidado');R.transfers.forEach(t=>L.push('• '+entName(e,R,t.from)+' debe '+fmt(t.a,b)+' a '+entName(e,R,t.to)));L.push('');L.push('— ¿a cuánto tocamos?');return L.join('\n')}
 function fmtDate(d){if(!d)return'';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y}
+function sha256(str){const b=new TextEncoder().encode(str);const pr=[];for(let n=2;pr.length<64;n++){if(pr.every(p=>n%p))pr.push(n)}
+ const fr=x=>Math.floor((x-Math.floor(x))*4294967296);const K=pr.map(p=>fr(Math.cbrt(p)));let H=pr.slice(0,8).map(p=>fr(Math.sqrt(p)));
+ const l=b.length,n=((l+9+63)>>6)<<6;const m=new Uint8Array(n);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(n-8,Math.floor(l*8/4294967296));dv.setUint32(n-4,(l*8)>>>0);
+ const w=new Uint32Array(64);const R=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3),s1=R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+ let[a,b2,c,d,e,f2,g,h]=H;for(let i=0;i<64;i++){const S1=R(e,6)^R(e,11)^R(e,25),ch=(e&f2)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=R(a,2)^R(a,13)^R(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)>>>0;h=g;g=f2;f2=e;e=(d+t1)>>>0;d=c;c=b2;b2=a;a=(t1+t2)>>>0}
+ const v=[a,b2,c,d,e,f2,g,h];H=H.map((x,i)=>(x+v[i])>>>0)}
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
 //#LOGIC-END
 
 /* ---------- Estado y almacenamiento ---------- */
@@ -248,6 +257,7 @@ VIEWS.grp=function(e){const R=compute(e);
  h+='<h2>Moneda</h2><div class="card"><label class="fld" style="margin-top:0"><span>Moneda base</span><select data-in="baseCur">'+CUR.map(c=>'<option'+(e.baseCur===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>';
  Object.keys(e.rates).forEach(c=>{h+='<div class="row" style="margin-top:8px"><div class="grow">1 <b>'+c+'</b> =</div><input type="text" inputmode="decimal" data-in="rate" data-c="'+c+'" value="'+String(e.rates[c]).replace('.',',')+'" style="width:110px;min-height:44px;text-align:right"><b>'+e.baseCur+'</b><button class="mini g" data-act="rmRate" data-c="'+c+'">✕</button></div>'});
  h+='<div class="cols" style="margin-top:12px"><select id="newCur">'+CUR.filter(c=>c!==e.baseCur&&!(c in e.rates)).map(c=>'<option>'+c+'</option>').join('')+'</select><button class="btn sm2" data-act="addRate">+ Moneda</button></div><div class="sub-note">Tipo de cambio fijo para todo el viaje.</div></div>';
+ const hasPin=!!getPin();h+='<h2>Seguridad</h2><div class="btns" style="margin-top:0"><button class="btn" data-act="pinSheet">🔒 '+(hasPin?'Cambiar PIN':'Activar PIN personal')+'</button>'+(hasPin?'<div class="btns two" style="margin:0"><button class="btn" data-act="lockNow">Bloquear ahora</button><button class="btn dng" data-act="rmPin">Quitar PIN</button></div>':'')+'</div>';
  h+='<h2>Datos</h2><div class="btns" style="margin-top:0"><button class="btn" data-act="exportJson">⬇️ Exportar evento (JSON)</button><button class="btn" data-act="importSheet">⬆️ Importar evento</button><button class="btn dng" data-act="delEvent">Borrar este evento</button></div><div class="sub-note">'+(memOnly?'⚠️ Almacenamiento no disponible: exporta para no perder datos.':'Todo se guarda solo en este dispositivo. Exporta el JSON para pasárselo a otra persona.')+'</div>';
  return h};
 
@@ -379,6 +389,10 @@ const ACT={
  async shDown(){if(!SHARE.blob)return;if(await saveFile(SHARE.name+'.png',SHARE.blob))toast('Imagen guardada')},
  async shCopy(){if(!SHARE.blob)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':SHARE.blob})]);toast('Imagen copiada')}catch(x){toast('Tu navegador no permite copiar imágenes: usa Descargar')}},
  async shShare(){if(!SHARE.blob)return;try{const f=new File([SHARE.blob],SHARE.name+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ev().name});return}}catch(x){if(x&&x.name==='AbortError')return}toast('Compartir no disponible aquí: usa Descargar')},
+ pinSheet(){const has=!!getPin();openSheet(shHead(has?'Cambiar PIN':'Activar PIN')+'<p class="m" style="margin:6px 0 0">De 4 a 6 números. Se pedirá al abrir la app y tras un minuto en segundo plano. Solo protege este dispositivo.</p><label class="fld"><span>Nuevo PIN</span><input type="password" id="pn1" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label><label class="fld"><span>Repite el PIN</span><input type="password" id="pn2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label><div class="btns"><button class="btn pri" data-act="savePin">Guardar PIN</button></div>')},
+ savePin(){const a=$('#pn1').value.trim(),b=$('#pn2').value.trim();if(!/^\d{4,6}$/.test(a))return toast('El PIN debe tener de 4 a 6 números');if(a!==b)return toast('Los PIN no coinciden');const sl=uid();lset(PK,JSON.stringify({s:sl,h:sha256(sl+':'+a)}));sess('1');memUnl=true;closeSheet();render();toast('PIN activado')},
+ async rmPin(){if(!await confirmDlg('¿Quitar el PIN de este dispositivo?','Quitar'))return;ldel(PK);render();toast('PIN quitado')},
+ lockNow(){memUnl=false;sess('0');guard(()=>{})},
  async copyTxt(){const e=ev();toast(await copyText(summaryText(e,compute(e)))?'Resumen copiado':'No se pudo copiar')}
 };
 async function importJson(s){let o;try{o=JSON.parse(s)}catch(x){return toast('JSON no válido')}const x=o&&o.event?o.event:o;if(!x||!Array.isArray(x.people)||!Array.isArray(x.expenses))return toast('No parece un evento de esta app');
@@ -404,8 +418,23 @@ const LIVE={fTitle:1,fAmt:1,fPayAmt:1,rowV:1};
 document.addEventListener('input',x=>{const el=x.target,n=el.dataset&&el.dataset.in;if(n&&LIVE[n])IN[n](el)});
 document.addEventListener('change',x=>{const el=x.target,n=el.dataset&&el.dataset.in;if(n&&IN[n])IN[n](el)});
 
+/* ---------- Acceso: clave + PIN ---------- */
+const ACCESS_HASH="1e3c6b690fa1769fce952a1c8186981076e0b1d29285ddeb8dd956d62bd9eecf",AK='acuantotocamos.access',PK='acuantotocamos.pin';
+const lget=k=>{try{return localStorage.getItem(k)}catch(x){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}},ldel=k=>{try{localStorage.removeItem(k)}catch(x){}};
+function getPin(){try{return JSON.parse(lget(PK))}catch(x){return null}}
+function sess(v){try{if(v===undefined)return sessionStorage.getItem('acuantotocamos.unl');sessionStorage.setItem('acuantotocamos.unl',v)}catch(x){return null}}
+let memUnl=false,hiddenAt=0;
+function showLock(o){const old=$('#lock');if(old)old.remove();const d=document.createElement('div');d.id='lock';d.className='lock';
+ d.innerHTML='<div class="lbox"><div class="lic">'+o.icon+'</div><h1>'+o.title+'</h1><p class="m">'+o.sub+'</p><input id="lk" type="password" autocomplete="off" class="lki" placeholder="'+o.ph+'" '+(o.pin?'inputmode="numeric" pattern="[0-9]*" maxlength="6"':'autocapitalize="off" spellcheck="false"')+'><div class="hint bad" id="lke"></div><button class="btn pri" id="lkb">Entrar</button></div>';
+ document.body.appendChild(d);const i=d.querySelector('#lk');const go=()=>{if(o.check(i.value.trim())){d.remove();o.ok()}else{d.querySelector('#lke').textContent=o.err;i.value='';i.focus()}};
+ d.querySelector('#lkb').onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>i.focus(),50)}
+function guard(next){const pinStep=()=>{const p=getPin();if(p&&p.h&&!(sess()==='1'||memUnl)){showLock({icon:'🔒',title:'Introduce tu PIN',sub:'Protege los datos de este dispositivo.',ph:'PIN',pin:true,err:'PIN incorrecto',check:v=>sha256(p.s+':'+v)===p.h,ok:()=>{sess('1');memUnl=true;next()}})}else next()};
+ if(lget(AK)===ACCESS_HASH)pinStep();else showLock({icon:'🧮',title:'¿a cuánto tocamos?',sub:'Introduce la clave de acceso.',ph:'Clave',err:'Clave incorrecta',check:v=>sha256('acuantotocamos:'+v.toLowerCase().replace(/[\s-]/g,''))===ACCESS_HASH,ok:()=>{lset(AK,ACCESS_HASH);pinStep()}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000&&getPin()&&!$('#lock'))ACT.lockNow()});
+
 /* ---------- Arranque ---------- */
-function start(d){load();if(d&&d.cur&&S.events.some(e=>e.id===d.cur))S.cur=d.cur;if(d&&d.tab)UI.tab=d.tab;render();if(d&&d.F&&ev()){try{openForm(null);F=d.F;drawCats();drawPayers();drawModes();drawSplit();$('#f-title').value=F.title;$('#f-amt').value=F.amt}catch(x){}}}
+function start(d){load();guard(()=>boot(d))}
+function boot(d){if(d&&d.cur&&S.events.some(e=>e.id===d.cur))S.cur=d.cur;if(d&&d.tab)UI.tab=d.tab;render();if(d&&d.F&&ev()){try{openForm(null);F=d.F;drawCats();drawPayers();drawModes();drawSplit();$('#f-title').value=F.title;$('#f-amt').value=F.amt}catch(x){}}}
 try{const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({tab:UI.tab,cur:S.cur,F:FORM_OPEN&&F?Object.assign({},F,{photo:null}):null}));if(hot&&hot.ready)hot.ready(start);else start({})}catch(x){start({})}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(x){}
 </script>
