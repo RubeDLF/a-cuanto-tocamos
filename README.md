@@ -23,13 +23,13 @@ Publicada en GitHub Pages: https://rubedlf.github.io/a-cuanto-tocamos/
 - Bienvenida: plantillas, vista previa de participantes y marca de "tú" al crear el evento.
 - Ajustes separados de Grupo.
 - Accesibilidad: teclado, foco, Escape, lectores de pantalla y contraste.
-- Forma de pagar: por defecto «A cada pagador» (quien no puso dinero devuelve a cada uno lo que adelantó; solo se compensan entre sí los que pagaron). Opción «Menos pagos» en Ajustes.
+- Forma de pagar: por defecto «Menos pagos» (el mínimo de transferencias). Opción «A cada pagador» en Ajustes: quien no puso dinero devuelve a cada uno lo que adelantó y solo se compensan entre sí los que pagaron.
 - Copia de seguridad completa: guardar y restaurar todos los eventos desde Ajustes, con aviso en la portada si pasan más de 30 días sin copia.
 
 ## Cómo publicar una versión nueva
 
 1. Sustituye estos archivos en el repositorio.
-2. Sube el número de caché en `sw.js` (`acuantotocamos-v7` → `v8`).
+2. Sube el número de caché en `sw.js` (`acuantotocamos-v8` → `v9`).
 3. Espera un minuto a que GitHub Pages publique.
 4. En el móvil, abre la app dos veces: la primera descarga la versión nueva y la segunda la usa.
 
