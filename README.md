@@ -23,11 +23,12 @@ Publicada en GitHub Pages: https://rubedlf.github.io/a-cuanto-tocamos/
 - Bienvenida: plantillas, vista previa de participantes y marca de "tú" al crear el evento.
 - Ajustes separados de Grupo.
 - Accesibilidad: teclado, foco, Escape, lectores de pantalla y contraste.
+- Copia de seguridad completa: guardar y restaurar todos los eventos desde Ajustes, con aviso en la portada si pasan más de 30 días sin copia.
 
 ## Cómo publicar una versión nueva
 
 1. Sustituye estos archivos en el repositorio.
-2. Sube el número de caché en `sw.js` (`acuantotocamos-v4` → `v5`).
+2. Sube el número de caché en `sw.js` (`acuantotocamos-v5` → `v6`).
 3. Espera un minuto a que GitHub Pages publique.
 4. En el móvil, abre la app dos veces: la primera descarga la versión nueva y la segunda la usa.
 
